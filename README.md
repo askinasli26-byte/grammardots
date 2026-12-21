@@ -4,6 +4,8 @@ A privacy-conscious, dependency-free quiz engine and classroom activity for Engl
 
 **Project website:** [GrammarDots](https://grammardots.com) · [Activities](https://grammardots.com/en/activities) · [Teacher resources](https://grammardots.com/en/teachers)
 
+**[Try the live demo](https://askinasli26-byte.github.io/grammardots/)** · [Automated tests](https://github.com/askinasli26-byte/grammardots/actions/workflows/test.yml)
+
 ## Purpose
 
 GrammarDots is an independent educational initiative created by Aslıgül Aşkın, an English language teacher and MA student in English Language Teaching at Eastern Mediterranean University, Cyprus. The production site offers learning activities for Pre-A1–C2 learners in English and Turkish.
