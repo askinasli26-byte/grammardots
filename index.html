@@ -1,119 +1,67 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GrammarDots | Open Classroom Quiz</title>
 <style>
 :root{color-scheme:light;--ink:#17243b;--muted:#536477;--brand:#3746ac;--border:#dce2ed}
 *{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:32px 18px 48px}header{margin-bottom:22px}
-h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.15;margin:.2em 0}p{margin:.6em 0}small,.muted{color:var(--muted)}
-.panel{background:white;border:1px solid var(--border);border-radius:18px;padding:clamp(18px,5vw,30px);box-shadow:0 8px 30px #17243b0a}
-label,legend{font-weight:600}select,button{font:inherit}select{display:block;margin:8px 0 18px;padding:10px;width:100%;border:1px solid var(--border);border-radius:8px;background:white}
-button{border:1px solid var(--border);border-radius:10px;background:white;color:var(--ink);padding:12px 16px;cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}button:disabled{cursor:default;opacity:.8}
-.primary{background:var(--brand);color:white;border-color:var(--brand);font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+main{max-width:800px;margin:0 auto;padding:32px 18px 48px}header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:24px}h1{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.15;margin:.2em 0}p{margin:.6em 0}small,.muted{color:var(--muted)}h2{margin-top:0}label,legend{font-weight:650}
+.panel{background:white;border:1px solid var(--border);border-radius:18px;padding:clamp(20px,5vw,30px);box-shadow:0 8px 30px #17243b0a}
+select,button,input{font:inherit}select{display:block;margin:8px 0 17px;padding:10px;width:100%;border:1px solid var(--border);border-radius:8px;background:white}
+button{border:1px solid var(--border);border-radius:10px;background:white;color:var(--ink);padding:12px 16px;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}button:disabled{cursor:default;opacity:.8}.primary{background:var(--brand);color:white;border-color:var(--brand);font-weight:700}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .options{display:grid;gap:9px;margin:12px 0 18px}.option{text-align:left;width:100%}.correct{background:#e7f8ed;border-color:#198754;color:#155c35}.incorrect{background:#fff0f0;border-color:#b42318;color:#8d1a15}
 progress{width:100%;height:12px;accent-color:var(--brand)}[hidden]{display:none!important}.feedback{min-height:1.6em;font-weight:600}
-footer{margin-top:20px}a{color:var(--brand)}
+footer{margin-top:20px}a{color:var(--brand)}details{margin-top:25px;border-top:1px solid var(--border);padding-top:15px}summary{cursor:pointer;font-weight:650}.error{color:#9d1c1c}input[type="file"]{max-width:100%;margin:8px 0}.tag{font-size:.82rem;font-weight:700;letter-spacing:.04em;color:var(--brand)}
 </style>
-</head>
-<body>
+</head><body>
 <main>
-<header><small>GRAMMARDOTS · OPEN LEARNING</small><h1>Classroom grammar quiz</h1><p>Choose a level, practise English and learn from immediate explanations.</p></header>
+<header><div><span class="tag">GRAMMARDOTS · OPEN LEARNING</span><h1 data-t="title">Classroom grammar quiz</h1><p data-t="subtitle">Choose a level and learn from immediate explanations.</p></div><button id="language" aria-label="Türkçe">TR</button></header>
 <section class="panel" id="setup" aria-labelledby="setupTitle">
-<h2 id="setupTitle">Choose your level</h2>
-<label for="level">Practice level</label>
-<select id="level"><option>Pre-A1</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
-<p class="muted">These sample questions are practice activities, not a validated proficiency test.</p>
-<button id="start" class="primary">Start practice</button>
+<h2 id="setupTitle" data-t="choose">Choose your level</h2><label for="level" data-t="level">Practice level</label><select id="level"></select>
+<label for="amount" data-t="length">Questions per session</label><select id="amount"><option value="4">4</option><option value="8" selected>8</option><option value="all" data-t="all">All available</option></select>
+<label><input type="checkbox" id="random" checked> <span data-t="random">Shuffle questions and answer choices</span></label>
+<p class="muted" data-t="disclaimer">Practice labels are guidance, not a validated proficiency assessment. Instructions are bilingual; questions and explanations are in English.</p>
+<button id="start" class="primary" data-t="start">Start practice</button>
+<details><summary data-t="teacher">Teacher tools</summary><p data-t="teacherText">Load a custom question bank as JSON. It stays in this browser tab and is never uploaded.</p>
+<label for="upload" data-t="upload">Question bank (.json)</label><input id="upload" type="file" accept=".json,application/json">
+<p id="importStatus" role="status" aria-live="polite"></p><div class="row"><button id="export" data-t="export">Download example bank</button><button id="reset" data-t="reset">Restore default bank</button></div></details>
 </section>
-<section class="panel" id="quiz" hidden aria-labelledby="question">
-<p id="status"></p><progress id="progress" value="0" max="3" aria-label="Practice progress"></progress>
-<h2 id="question" tabindex="-1"></h2>
-<div id="options" class="options" role="group" aria-labelledby="question"></div>
-<div id="feedback" class="feedback" role="status" aria-live="polite"></div>
-<div class="row"><button id="next" class="primary" disabled>Next question</button><button id="quit">Change level</button></div>
-</section>
-<section class="panel" id="result" hidden aria-labelledby="resultTitle">
-<h2 id="resultTitle" tabindex="-1">Practice complete</h2><p id="score" role="status"></p>
-<div class="row"><button id="retry" class="primary">Retry mistakes</button><button id="again">Practise again</button><button id="levels">Change level</button></div>
-</section>
-<footer><small>Free, offline-capable practice. No accounts, cookies, tracking or external requests. <a href="https://grammardots.com/en/activities">More GrammarDots activities</a> · MIT licensed.</small></footer>
+<section class="panel" id="quiz" hidden aria-labelledby="question"><p id="status"></p><progress id="progress" value="0" max="8" data-label="progress" aria-label="Practice progress"></progress>
+<h2 id="question" tabindex="-1"></h2><div id="options" role="group" aria-labelledby="question" class="options"></div><p id="feedback" role="status" aria-live="polite" class="feedback"></p><div class="row"><button id="next" class="primary" disabled data-t="next">Next question</button><button id="quit" data-t="change">Change level</button></div></section>
+<section class="panel" id="result" hidden aria-labelledby="resultTitle"><h2 id="resultTitle" tabindex="-1" data-t="complete">Practice complete</h2><p id="score" role="status"></p><div class="row"><button id="retry" class="primary" data-t="retry">Retry mistakes</button><button id="again" data-t="again">Practise again</button><button id="levels" data-t="change">Change level</button></div></section>
+<footer><small><span data-t="privacy">Free, dependency-free practice. No accounts, cookies, tracking or external requests.</span> <a href="https://grammardots.com/en/activities" data-t="more">More GrammarDots activities</a> · <a href="https://github.com/askinasli26-byte/grammardots">MIT / GitHub</a></small></footer>
+<noscript>JavaScript is required for the interactive quiz.</noscript>
 </main>
+<script src="quiz-engine.js"></script><script src="questions.js"></script>
 <script>
 "use strict";
-// Teachers can extend this bank: prompt, options, correct option index, explanation.
-const BANK = {
-"Pre-A1":[
-["I ___ Ali.",["am","is","are"],0,"Use am after I."],
-["One, two, ___.",["blue","three","book"],1,"Three is the next number."],
-["This is ___ apple.",["a","an","two"],1,"Use an before a vowel sound."]],
-"A1":[
-["She ___ English every day.",["study","studies","studying"],1,"For she in the present simple, study becomes studies."],
-["There ___ two chairs.",["is","am","are"],2,"Use there are with plural nouns."],
-["My brother ___ like tea.",["don't","doesn't","isn't"],1,"Third-person negatives use doesn't plus a base verb."]],
-"A2":[
-["We ___ to the museum yesterday.",["go","went","have go"],1,"Went is the past simple of go."],
-["This book is ___ than that one.",["interesting","more interesting","most interesting"],1,"Use more with longer comparative adjectives."],
-["There isn't ___ milk left.",["many","some","any"],2,"Any is usual in negative sentences."]],
-"B1":[
-["If it rains tomorrow, we ___ at home.",["stay","will stay","would stayed"],1,"The first conditional uses if + present simple and will + base verb."],
-["I have lived here ___ 2022.",["for","since","during"],1,"Since identifies a starting point."],
-["The bridge ___ last year.",["built","was built","has building"],1,"Use was/were + past participle for the past passive."]],
-"B2":[
-["I wish I ___ more free time.",["have","had","will have"],1,"Wish + past simple expresses an unreal present situation."],
-["By next July, she ___ the course.",["will have completed","has completing","completed"],0,"The future perfect describes completion before a future time."],
-["He suggested ___ the meeting.",["to postpone","postponing","postpone"],1,"Suggest can be followed by a gerund."]],
-"C1":[
-["No sooner ___ the door than the phone rang.",["had I closed","I had closed","did I closed"],0,"No sooner at the start triggers subject-auxiliary inversion."],
-["It is essential that every applicant ___ informed.",["is being","be","was"],1,"The formal mandative subjunctive uses the base form be."],
-["Had we known earlier, we ___ differently.",["would act","would have acted","will act"],1,"This inverted third conditional describes an unreal past situation."]],
-"C2":[
-["Much ___ I admire her work, I disagree with her conclusion.",["as","although","despite"],0,"Much as introduces a concessive clause."],
-["___ the initial results to prove unreliable, further replication would be needed.",["Were","Had","Would"],0,"Were + subject + infinitive can express a formal hypothetical condition."],
-["The proposal is, ___, impractical.",["all things considered","all things consider","considering all thing"],0,"All things considered is a fixed expression introducing an overall assessment."]]
-};
+const E=GrammarDotsEngine,defaultBank=GrammarDotsQuestions;
+let bank=defaultBank,locale="en",session,selectedLevel,defStatus="",defError=false,lastAnswer=null;
 const $=id=>document.getElementById(id);
-let selected=[],wrong=[],position=0,correct=0,locked=false;
-function show(id){["setup","quiz","result"].forEach(name=>$(name).hidden=name!==id)}
-function begin(items){selected=[...items];wrong=[];position=0;correct=0;show("quiz");render()}
-function render(){
-  locked=false;
-  const [prompt,answers]=selected[position];
-  $("status").textContent=$("level").value+" · Question "+(position+1)+" of "+selected.length;
-  $("progress").max=selected.length;$("progress").value=position;
-  $("question").textContent=prompt;$("feedback").textContent="";
-  $("options").replaceChildren();$("next").disabled=true;
-  answers.forEach((answer,i)=>{
-    const button=document.createElement("button");
-    button.type="button";button.className="option";button.textContent=answer;
-    button.addEventListener("click",()=>respond(i));$("options").append(button);
-  });
-  $("question").focus();
-}
-function respond(index){
-  if(locked)return;locked=true;
-  const item=selected[position],right=item[2];
-  [...$("options").children].forEach((button,i)=>{
-    button.disabled=true;if(i===right)button.classList.add("correct");
-    else if(i===index)button.classList.add("incorrect");
-  });
-  if(index===right){correct++;$("feedback").textContent="Correct! "+item[3]}
-  else{wrong.push(item);$("feedback").textContent="Not quite. "+item[3]}
-  $("progress").value=position+1;$("next").disabled=false;$("next").focus();
-}
-function finish(){
-  show("result");$("score").textContent="You answered "+correct+" of "+selected.length+" correctly.";
-  $("retry").hidden=wrong.length===0;$("resultTitle").focus();
-}
-function backToLevels(){show("setup");$("level").focus()}
-$("start").addEventListener("click",()=>begin(BANK[$("level").value]));
-$("next").addEventListener("click",()=>{if(!locked)return;position++;position===selected.length?finish():render()});
-$("retry").addEventListener("click",()=>begin(wrong));
-$("again").addEventListener("click",()=>begin(BANK[$("level").value]));
-$("quit").addEventListener("click",backToLevels);$("levels").addEventListener("click",backToLevels);
+const dictionary={
+en:{title:"Classroom grammar quiz",subtitle:"Choose a level and learn from immediate explanations.",choose:"Choose your level",level:"Practice level",length:"Questions per session",all:"All available",random:"Shuffle questions and answer choices",disclaimer:"Practice labels are guidance, not a validated proficiency assessment. Instructions are bilingual; questions and explanations are in English.",start:"Start practice",teacher:"Teacher tools",teacherText:"Load a custom question bank as JSON. It stays in this browser tab and is never uploaded.",upload:"Question bank (.json)",export:"Download example bank",reset:"Restore default bank",next:"Next question",change:"Change level",complete:"Practice complete",retry:"Retry mistakes",again:"Practise again",privacy:"Free, dependency-free practice. No accounts, cookies, tracking or external requests.",more:"More GrammarDots activities",progress:"Practice progress",correct:"Correct!",wrong:"Not quite.",question:"Question",of:"of",result:(s,n)=>"You answered "+s+" of "+n+" correctly.",loaded:n=>n+" questions loaded.",restored:"Default question bank restored.",invalid:"Could not import question bank: "},
+tr:{title:"Sınıf içi İngilizce testi",subtitle:"Seviyeni seç, İngilizce çalış ve açıklamalardan öğren.",choose:"Seviyeni seç",level:"Çalışma seviyesi",length:"Oturum başına soru",all:"Tüm sorular",random:"Soruları ve cevap seçeneklerini karıştır",disclaimer:"Seviye etiketleri çalışma amaçlıdır; doğrulanmış bir seviye sınavı değildir. Arayüz çift dillidir; sorular ve açıklamalar İngilizcedir.",start:"Çalışmaya başla",teacher:"Öğretmen araçları",teacherText:"Kendi soru bankanı JSON olarak yükle. Veri bu tarayıcı sekmesinde kalır ve sunucuya gönderilmez.",upload:"Soru bankası (.json)",export:"Örnek bankayı indir",reset:"Varsayılan bankayı geri yükle",next:"Sonraki soru",change:"Seviyeyi değiştir",complete:"Çalışma tamamlandı",retry:"Yanlışları tekrar et",again:"Tekrar çalış",privacy:"Ücretsiz, bağımlılıksız çalışma. Hesap, çerez, takip veya harici istek yok.",more:"Diğer GrammarDots etkinlikleri",progress:"Çalışma ilerlemesi",correct:"Doğru!",wrong:"Tekrar düşün.",question:"Soru",of:"/",result:(s,n)=>n+" sorudan "+s+" doğru cevap verdin.",loaded:n=>n+" soru yüklendi.",restored:"Varsayılan soru bankası geri yüklendi.",invalid:"Soru bankası yüklenemedi: "}
+};
+const t=k=>dictionary[locale][k];
+function updateLanguage(){document.documentElement.lang=locale;document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));$("language").textContent=locale==="en"?"TR":"EN";$("language").setAttribute("aria-label",locale==="en"?"Türkçe":"English");$("progress").setAttribute("aria-label",t("progress"));if(session&&!$("quiz").hidden){updateStatus();if(lastAnswer)renderFeedback(lastAnswer);}if(session&&!$("result").hidden)updateScore();}
+function show(id){["setup","quiz","result"].forEach(x=>$(x).hidden=x!==id)}
+function populateLevels(){const previous=$("level").value;$("level").replaceChildren();E.LEVELS.filter(l=>bank[l]?.length).forEach(l=>{const o=document.createElement("option");o.value=l;o.textContent=l+" · "+bank[l].length;$("level").append(o)});if(bank[previous]?.length)$("level").value=previous;}
+function begin(items,level,limit=items.length){selectedLevel=level;session=E.createSession(items,{randomize:$("random").checked,limit});show("quiz");render();}
+function start(){const level=$("level").value,items=bank[level],amount=$("amount").value;begin(items,level,amount==="all"?items.length:Math.min(Number(amount),items.length));}
+function updateStatus(){const q=session.current();$("status").textContent=selectedLevel+" · "+t("question")+" "+q.number+" "+t("of")+" "+q.total;}
+function render(){lastAnswer=null;const q=session.current();updateStatus();$("progress").max=q.total;$("progress").value=q.number-1;$("question").textContent=q.prompt;$("feedback").textContent="";$("options").replaceChildren();$("next").disabled=true;q.options.forEach((answer,index)=>{const b=document.createElement("button");b.type="button";b.className="option";b.textContent=answer;b.addEventListener("click",()=>respond(index));$("options").append(b)});$("question").focus();}
+function renderFeedback(a){$("feedback").textContent=(a.correct?t("correct"):t("wrong"))+" "+a.explanation;}
+function respond(index){if(session.current().answered)return;const a=session.submit(index);lastAnswer=a;[...$("options").children].forEach((b,i)=>{b.disabled=true;if(i===a.correctIndex)b.classList.add("correct");else if(i===a.choice)b.classList.add("incorrect")});renderFeedback(a);$("progress").value=session.current().number;$("next").disabled=false;$("next").focus();}
+function updateScore(){const r=session.results();$("score").textContent=t("result")(r.score,r.total);$("retry").hidden=r.wrong.length===0;}
+function finish(){show("result");updateScore();$("resultTitle").focus();}
+function back(){show("setup");$("level").focus();}
+function setStatus(message,error=false){$("importStatus").textContent=message;$("importStatus").classList.toggle("error",error)}
+$("start").onclick=start;$("again").onclick=start;$("next").onclick=()=>{if(session.next())render();else finish()};$("retry").onclick=()=>begin(session.results().wrong,selectedLevel);$("quit").onclick=back;$("levels").onclick=back;
+$("language").onclick=()=>{locale=locale==="en"?"tr":"en";updateLanguage()};
+$("upload").onchange=async()=>{const input=$("upload"),file=input.files[0];if(!file)return;try{if(file.size>1000000)throw Error("1 MB limit");const candidate=JSON.parse(await file.text());const errors=E.validateBank(candidate);if(errors.length)throw Error(errors[0]);bank=candidate;populateLevels();setStatus(t("loaded")(Object.values(bank).reduce((n,v)=>n+v.length,0)));}catch(error){setStatus(t("invalid")+error.message,true);}finally{input.value="";}};
+$("export").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(defaultBank,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="grammardots-questions.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("reset").onclick=()=>{bank=defaultBank;populateLevels();setStatus(t("restored"));};
+populateLevels();updateLanguage();
 </script>
-</body>
-</html>
+</body></html>
