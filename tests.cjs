@@ -1,0 +1,13 @@
+const test=require("node:test"),assert=require("node:assert/strict");
+const {LEVELS,validateBank,createSession,shuffle}=require("./quiz-engine.js");
+const bank=require("./questions.js");
+test("all seven levels have eight valid questions",()=>{assert.deepEqual(validateBank(bank),[]);assert.deepEqual(Object.keys(bank),LEVELS);for(const q of Object.values(bank))assert.equal(q.length,8);});
+test("all correct answers and final scoring",()=>{for(const level of LEVELS){const session=createSession(bank[level]);for(const q of bank[level]){assert.equal(session.submit(q[2]).correct,true);session.next();}assert.deepEqual(session.results(),{total:8,answered:8,score:8,finished:true,wrong:[]});}});
+test("wrong answers can be retried as a new session",()=>{const q=bank.A1[0],session=createSession([q]);assert.equal(session.submit((q[2]+1)%q[1].length).correct,false);session.next();const retry=createSession(session.results().wrong);assert.equal(retry.submit(q[2]).correct,true);retry.next();assert.equal(retry.results().score,1);});
+test("duplicate submit and premature next rejected",()=>{const s=createSession(bank.A1);assert.throws(()=>s.next());s.submit(0);assert.throws(()=>s.submit(0));});
+test("out-of-range choices rejected",()=>{const s=createSession(bank.A1);assert.throws(()=>s.submit(-1),RangeError);assert.throws(()=>s.submit(99),RangeError);});
+test("sample limit and shuffled answer identity",()=>{const s=createSession(bank.A1,{randomize:true,limit:4,rng:()=>0.25});while(s.current()){const q=s.current();const original=bank.A1.find(x=>x[0]===q.prompt);assert.equal(s.submit(q.options.indexOf(original[1][original[2]])).correct,true);s.next();}assert.equal(s.results().score,4);});
+test("invalid bank structures rejected",()=>{assert.ok(validateBank(null).length);assert.ok(validateBank({B3:[["x",["a","b"],0,"e"]]}).length);assert.ok(validateBank({A1:[["x",["a","a"],4,""]]}).length);});
+test("returned arrays cannot mutate engine state",()=>{const s=createSession(bank.A2);const q=s.current();q.options[0]="edited";assert.notEqual(s.current().options[0],"edited");});
+test("shuffle does not mutate input",()=>{const input=[1,2,3];assert.deepEqual(shuffle(input,()=>0).sort(),input);assert.deepEqual(input,[1,2,3]);});
+test("empty session rejected",()=>assert.throws(()=>createSession([])));
